@@ -22,6 +22,7 @@ void ClearComponents(ComponentData* components, size_t max_compo) {
 
 void SetComponentData(ComponentData* data, int resourceID, RenderType renderType, Position pos, float scale, float opacity) {
     data->enabled = true;
+    data->isAnim = false;
 
     data->resourceID = resourceID;
     data->renderType = renderType;
@@ -29,7 +30,18 @@ void SetComponentData(ComponentData* data, int resourceID, RenderType renderType
     data->position.y = pos.y;
     data->position.width = pos.width;
     data->position.height = pos.height;
+    data->scale = scale;
     data->opacity = opacity;
+}
+
+void SetCompoAnim(ComponentData* data, Position pos) {
+    data->isAnim = true;
+
+    data->srcRect.x = pos.x;
+    data->srcRect.y = pos.y;
+
+    data->srcRect.width = pos.width;
+    data->srcRect.height = pos.height;
 }
 
 void UpdateThread(ComponentData* components, RenderContext *rContext) {
@@ -74,9 +86,12 @@ void UpdateThread(ComponentData* components, RenderContext *rContext) {
             // TODO::대사 변화 체크 (textUpdateRequest)
 
             rContext->updateBuffer[i].enabled  = true;
+            rContext->updateBuffer[i].isAnim = components[i].isAnim;
+            if(rContext->updateBuffer[i].isAnim) rContext->updateBuffer[i].srcRect = components[i].srcRect;
             rContext->updateBuffer[i].renderType = components[i].renderType;
             rContext->updateBuffer[i].resourceID = components[i].resourceID;
             rContext->updateBuffer[i].position = components[i].position;
+            rContext->updateBuffer[i].scale  = components[i].scale;
             rContext->updateBuffer[i].opacity  = components[i].opacity;
 
         }

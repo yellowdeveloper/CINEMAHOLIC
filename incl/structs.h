@@ -59,6 +59,11 @@ struct RenderData {
     int resourceID;
 
     Position position;
+    Position srcRect;
+    bool isAnim;
+
+    float scale;
+
     float opacity;
 };
 
@@ -78,6 +83,10 @@ struct ComponentData {
 
     ///< 렌더 스냅샷(RenderData)에 업데이트 할 위치 정보
     Position position;
+    ///< Sprite Atlas 활용을 위한 렌더 대상 영역 및 애니메이션 여부 확인
+    Position srcRect;
+    bool isAnim;
+
     ///< 렌더 스냅샷(RenderData)에 업데이트 할 투명도 정보
     float opacity;
     //< scale 구현이 필요한가?

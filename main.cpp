@@ -23,7 +23,7 @@
 
 #ifndef QPC
 // build.bat overrides this globally: enabled for debug, disabled for release.
-#define QPC 1
+#define QPC 0
 #endif
 
 #if QPC

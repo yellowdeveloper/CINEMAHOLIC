@@ -79,11 +79,29 @@ void RenderAllComponents(RenderData* srcArr, Sprite* srcSpriteArr, int objectCou
         D2D1_RECT_F rect = D2D1::RectF(
             srcArr[i].position.x,
             srcArr[i].position.y,
-            srcArr[i].position.x + srcArr[i].position.width,
-            srcArr[i].position.y + srcArr[i].position.height
-        ); 
+            srcArr[i].position.x + srcArr[i].position.width * srcArr[i].scale,
+            srcArr[i].position.y + srcArr[i].position.height * srcArr[i].scale
+        );
 
-        renderTarget->DrawBitmap(srcSpriteArr[srcArr[i].resourceID].ImgCache, rect, srcArr[i].opacity);
+        if (srcArr[i].isAnim) {
+            Position& p = srcArr[i].srcRect;
+            D2D1_RECT_F sourceRect = D2D1::RectF(
+                p.x,
+                p.y,
+                p.x + p.width,
+                p.y + p.height
+            );
+
+            renderTarget->DrawBitmap(
+                srcSpriteArr[srcArr[i].resourceID].ImgCache,
+                rect,
+                srcArr[i].opacity,
+                D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR,
+                &sourceRect
+            );
+        } else {
+            renderTarget->DrawBitmap(srcSpriteArr[srcArr[i].resourceID].ImgCache, rect, srcArr[i].opacity);
+        }
     }
 
     renderTarget->EndDraw();
@@ -193,6 +211,10 @@ void MatchRenderData(RenderData* dst, ComponentData* src) {
     if (src->enabled) dst->enabled = true;
     else dst->enabled = false;
 
+    if (src->isAnim) {
+        dst->isAnim = true;
+        dst->srcRect = src->srcRect;
+    }
     dst->resourceID = src->resourceID;
     dst->position = src->position;
     dst->opacity = src->opacity;

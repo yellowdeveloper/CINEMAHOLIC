@@ -3,6 +3,9 @@
 
 struct playerData {
     float speed;
+
+    float atlas_x;
+    float atlas_y;
 };
 
 void playerMove(ComponentData* self, float deltaTime);

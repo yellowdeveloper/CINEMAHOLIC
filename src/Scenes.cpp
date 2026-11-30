@@ -53,7 +53,7 @@ void TycoonScene(GameState *game_state, ComponentData* ComponentsArr, Sprite* Ca
 
     if (updateState == LOADING) {
         CacheArr[0].ImgCache = GetSolidSprite(0xFFF58742);
-        LoadAndCacheImg((unsigned char *)"dotMainCrStand.png", 4, &CacheArr[1]);
+        LoadAndCacheImg((unsigned char *)"mainCrAtlasTD.png", 4, &CacheArr[1]);
         // LoadAndCacheImg((unsigned char *)".png", 4, &CacheArr[2]);
 
         resourceID = 0;
@@ -62,9 +62,12 @@ void TycoonScene(GameState *game_state, ComponentData* ComponentsArr, Sprite* Ca
 
         resourceID = 1;
         size = CacheArr[resourceID].ImgCache->GetPixelSize();
-        SetComponentData(&ComponentsArr[1], resourceID, RenderType::Sprite, {605.0f, 286.5f, (float)size.width, (float)size.height}, 1.0f, 1.0f);
+        SetComponentData(&ComponentsArr[1], resourceID, RenderType::Sprite, {0.0f, 0.0f, 160.0f, 300.0f}, 0.3f, 1.0f);
+        SetCompoAnim(&ComponentsArr[1], {80.0f, 0.0f, 160.0f, 300.0f});
         ComponentsArr[1].scriptData = new playerData{
-            1.0f
+            1.0f,
+            160.0f,
+            300.0f
         };
         ComponentsArr[1].UpdateFunc = playerMove;
 
