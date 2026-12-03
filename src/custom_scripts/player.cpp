@@ -1,39 +1,38 @@
-#include <stdio.h>
-
 #include "structs.h"
 #include "ImgManager.hpp"
 #include "ObjectController.hpp"
 #include "InputManager.hpp"
 #include "player.hpp"
 
-int passCount = 0;
+namespace {
+constexpr int PLAYER_FRAME_COUNT = 5;
+constexpr float PLAYER_FRAME_INTERVAL_MS = 100.0f;
 
-void DownAnim(ComponentData* cpd, playerData* data) {
-    float x = data->atlas_x * 1;
-    float y = data->atlas_y * 0;
-    SetCompoAnim(cpd, {x, y, 160.0f, 300.0f});
-    // if (d_time_sync >= 16.666f) SetCompoAnim(cpd, {x, y, 375.0f, 300.0f});
+void UpdatePlayerAnimation(ComponentData* self, playerData* data, int row, float deltaTime) {
+    if (row < 0) {
+        data->animElapsedMs = 0.0f;
+        data->animFrame = 0;
+    } else {
+        if (row != data->animRow) {
+            data->animRow = row;
+            data->animFrame = 0;
+            data->animElapsedMs = 0.0f;
+        }
+
+        data->animElapsedMs += deltaTime;
+        while (data->animElapsedMs >= PLAYER_FRAME_INTERVAL_MS) {
+            data->animElapsedMs -= PLAYER_FRAME_INTERVAL_MS;
+            data->animFrame = (data->animFrame + 1) % PLAYER_FRAME_COUNT;
+        }
+    }
+
+    SetCompoAnim(self, {
+        data->atlas_x * data->animFrame,
+        data->atlas_y * data->animRow,
+        data->atlas_x,
+        data->atlas_y
+    });
 }
-
-void LeftAnim(ComponentData* cpd, playerData* data) {
-    float x = data->atlas_x * 1;
-    float y = data->atlas_y * 1;
-    SetCompoAnim(cpd, {x, y, 160.0f, 300.0f});
-    // if (d_time_sync >= 16.666f) SetCompoAnim(cpd, {x, y, 375.0f, 300.0f});
-}
-
-void RightAnim(ComponentData* cpd, playerData* data) {
-    float x = data->atlas_x * 1;
-    float y = data->atlas_y * 2;
-    SetCompoAnim(cpd, {x, y, 160.0f, 300.0f});
-    // if (d_time_sync >= 16.666f) SetCompoAnim(cpd, {x, y, 375.0f, 300.0f});
-}
-
-void UpAnim(ComponentData* cpd, playerData* data) {
-    float x = data->atlas_x * 1;
-    float y = data->atlas_y * 3;
-    SetCompoAnim(cpd, {x, y, 160.0f, 300.0f});
-    // if (d_time_sync >= 16.666f) SetCompoAnim(cpd, {x, y, 375.0f, 300.0f});
 }
 
 void playerMove(ComponentData* self, float deltaTime) {
@@ -49,49 +48,32 @@ void playerMove(ComponentData* self, float deltaTime) {
     KeyState isSPressed = inputEV.keyStateArr[0x53];
     KeyState isDPressed = inputEV.keyStateArr[0x44];
 
-    float speed = data->speed;
+    const float distance = data->speed * deltaTime;
+    int animRow = -1;
 
-    if (isUpPressed == PRESSED || isWPressed) {
-        UpAnim(self, data);
-        self->position.y -= speed * deltaTime;
-        if (self->position.y < 0) self->position.y = 0.0f;
-    }
-    else {
-        passCount ++;
+    if (isUpPressed == PRESSED || isWPressed == PRESSED) {
+        animRow = 3;
+        self->position.y -= distance;
+        if (self->position.y < 0.0f) self->position.y = 0.0f;
     }
 
-    if (isLeftPressed == PRESSED || isAPressed) {
-        LeftAnim(self, data);
-        self->position.x -= speed * deltaTime;
-        if (self->position.x < 0) self->position.x = 0.0f;
-    }
-    else {
-        passCount ++;
+    if (isLeftPressed == PRESSED || isAPressed == PRESSED) {
+        animRow = 1;
+        self->position.x -= distance;
+        if (self->position.x < 0.0f) self->position.x = 0.0f;
     }
 
-    if (isDownPressed == PRESSED || isSPressed) {
-        DownAnim(self, data);
-        self->position.y += speed * deltaTime;
-        if (self->position.y > SCREEN_HD_H) self->position.y = SCREEN_HD_H * 1.0f;
-    }
-    else {
-        passCount ++;
+    if (isDownPressed == PRESSED || isSPressed == PRESSED) {
+        animRow = 0;
+        self->position.y += distance;
+        if (self->position.y > SCREEN_HD_H) self->position.y = (float)SCREEN_HD_H;
     }
 
-    if (isRightPressed == PRESSED || isDPressed) {
-        RightAnim(self, data);
-        self->position.x += speed * deltaTime;
-        if (self->position.x > SCREEN_HD_W) self->position.x = SCREEN_HD_W* 1.0f;
-    }
-    else {
-        passCount ++;
+    if (isRightPressed == PRESSED || isDPressed == PRESSED) {
+        animRow = 2;
+        self->position.x += distance;
+        if (self->position.x > SCREEN_HD_W) self->position.x = (float)SCREEN_HD_W;
     }
 
-    if (passCount >= 4) {
-        SetCompoAnim(self, {80.0f, 0.0f, 160.0f, 300.0f});
-        passCount = 0;
-    }
-    else {
-        passCount = 0;
-    }
+    UpdatePlayerAnimation(self, data, animRow, deltaTime);
 }

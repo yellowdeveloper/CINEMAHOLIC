@@ -25,6 +25,7 @@ extern bool stopping;
 void ClearComponents(ComponentData* components, size_t max_compo);
 void SetComponentData(ComponentData* data, int resourceID, RenderType renderType, Position pos, float scale, float opacity);
 void SetCompoAnim(ComponentData* data, Position pos);
+void InitCompoAnim(ComponentData* data, Position pos);
 void UpdateThread(ComponentData* components, RenderContext *rContext);
 
 #endif

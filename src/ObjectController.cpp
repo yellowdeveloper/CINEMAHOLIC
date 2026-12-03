@@ -35,13 +35,17 @@ void SetComponentData(ComponentData* data, int resourceID, RenderType renderType
 }
 
 void SetCompoAnim(ComponentData* data, Position pos) {
-    data->isAnim = true;
-
     data->srcRect.x = pos.x;
     data->srcRect.y = pos.y;
 
     data->srcRect.width = pos.width;
     data->srcRect.height = pos.height;
+}
+
+void InitCompoAnim(ComponentData* data, Position pos) {
+    data->isAnim = true;
+
+    SetCompoAnim(data, pos);
 }
 
 void UpdateThread(ComponentData* components, RenderContext *rContext) {

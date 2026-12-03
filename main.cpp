@@ -255,7 +255,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR pCmdLine,
         fps = 1000.0f / d_time_sync;
         deltaTime = 0.0f;
         QueryPerformanceCounter(&start);
-         
+
         if (updateState == LOADING) {
             ResetEvent(g_UpdateEvent);
 
@@ -283,20 +283,21 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR pCmdLine,
 #endif
 
             RenderData* tmpSwap = renderContext.renderBuffer;
+            int objectCount = renderContext.renderCount;
             renderContext.renderBuffer = renderContext.updateBuffer;
             renderContext.updateBuffer = tmpSwap;
-
-#if QPC
-            Record(QPC_RENDER_START, d_time_sync);
-#endif
-            RenderAllComponents(renderContext.renderBuffer, CacheArr, renderContext.renderCount);
-#if QPC
-            Record(QPC_RENDER_END, d_time_sync);
-#endif
 
             renderContext.lock.unlock();
 #if QPC
             Record(QPC_RENDER_LOCK_RELEASED);
+#endif
+
+#if QPC
+            Record(QPC_RENDER_START, d_time_sync);
+#endif
+            RenderAllComponents(renderContext.renderBuffer, CacheArr, objectCount);
+#if QPC
+            Record(QPC_RENDER_END, d_time_sync);
 #endif
         }
     }

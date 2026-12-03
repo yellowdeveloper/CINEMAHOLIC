@@ -62,12 +62,12 @@ void TycoonScene(GameState *game_state, ComponentData* ComponentsArr, Sprite* Ca
 
         resourceID = 1;
         size = CacheArr[resourceID].ImgCache->GetPixelSize();
-        SetComponentData(&ComponentsArr[1], resourceID, RenderType::Sprite, {0.0f, 0.0f, 160.0f, 300.0f}, 0.3f, 1.0f);
-        SetCompoAnim(&ComponentsArr[1], {80.0f, 0.0f, 160.0f, 300.0f});
+        SetComponentData(&ComponentsArr[1], resourceID, RenderType::Sprite, {0.0f, 0.0f, 198.4f, 396.5f}, 0.5f, 1.0f);
+        InitCompoAnim(&ComponentsArr[1], {0.0f, 0.0f, 198.4f, 396.5f});
         ComponentsArr[1].scriptData = new playerData{
             1.0f,
-            160.0f,
-            300.0f
+            198.4f,
+            396.5f
         };
         ComponentsArr[1].UpdateFunc = playerMove;
 

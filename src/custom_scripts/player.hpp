@@ -6,6 +6,10 @@ struct playerData {
 
     float atlas_x;
     float atlas_y;
+
+    float animElapsedMs;
+    int animFrame;
+    int animRow;
 };
 
 void playerMove(ComponentData* self, float deltaTime);
